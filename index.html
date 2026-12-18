@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Твои фото — мягко и честно | Soft Story</title>
+    <!-- Google Fonts: serif (Playfair) + sans (Inter) -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600&family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+    <!-- Font Awesome 6 (легкие иконки) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-main: #F8F6F2;
+            --bg-soft: #F1ECE6;
+            --text-main: #1C1C1C;
+            --text-secondary: #6E6A67;
+            --accent: #D8CFC4;
+            --white: #FFFFFF;
+            --shadow-soft: 0 20px 30px -12px rgba(0, 0, 0, 0.05);
+        }
+
+        body {
+            background-color: var(--bg-main);
+            color: var(--text-main);
+            font-family: 'Inter', sans-serif;
+            line-height: 1.4;
+            overflow-x: hidden;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        /* лёгкая текстурная "живость" */
+        body::before {
+            content: "";
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 999;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.7' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.02'/%3E%3C/svg%3E");
+            background-repeat: repeat;
+            opacity: 0.4;
+            mix-blend-mode: multiply;
+        }
+
+        .container {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 0 24px;
+        }
+
+        section {
+            padding: 60px 0;
+        }
+        @media (min-width: 768px) {
+            section { padding: 100px 0; }
+        }
+        @media (min-width: 1024px) {
+            section { padding: 120px 0; }
+        }
+
+        h1, h2, h3, .serif {
+            font-family: 'Playfair Display', serif;
+            font-weight: 500;
+            letter-spacing: -0.01em;
+        }
+
+        .section-title {
+            font-size: clamp(1.8rem, 5vw, 2.8rem);
+            line-height: 1.2;
+            font-weight: 500;
+            color: var(--text-main);
+        }
+
+        .btn-soft {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            background: var(--text-main);
+            color: var(--white);
+            padding: 14px 32px;
+            border: none;
+            font-size: 0.95rem;
+            font-weight: 500;
+            letter-spacing: 0.3px;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            text-decoration: none;
+            border-radius: 0;
+            width: auto;
+        }
+        .btn-soft:hover {
+            background: #2e2e2e;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 18px rgba(0,0,0,0.05);
+        }
+        @media (max-width: 640px) {
+            .btn-soft { width: 100%; padding: 14px 20px; }
+        }
+
+        /* анимации */
+        .fade-up {
+            opacity: 0;
+            transform: translateY(24px);
+            transition: opacity 0.7s cubic-bezier(0.2, 0.9, 0.4, 1.1), transform 0.7s ease;
+        }
+        .fade-up.revealed {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* СТИЛИ ДЛЯ ФОТО (вместо заглушек) */
+        .photo-block {
+            width: 100%;
+            height: auto;
+            background: #EFEAE4;
+            border-radius: 2px;
+            box-shadow: var(--shadow-soft);
+            transition: transform 0.3s, box-shadow 0.3s;
+            overflow: hidden;
+        }
+        .photo-block img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+            transition: transform 0.5s ease;
+        }
+        .photo-block:hover {
+            transform: scale(1.01);
+            box-shadow: 0 24px 36px -12px rgba(0,0,0,0.08);
+        }
+        .photo-block:hover img {
+            transform: scale(1.02);
+        }
+
+        /* разные пропорции для фото-контейнеров */
+        .aspect-3-4 {
+            aspect-ratio: 3 / 4;
+        }
+        .aspect-2-3 {
+            aspect-ratio: 2 / 3;
+        }
+        .aspect-4-3 {
+            aspect-ratio: 4 / 3;
+        }
+        .aspect-1-1 {
+            aspect-ratio: 1 / 1;
+        }
+        .aspect-4-5 {
+            aspect-ratio: 4 / 5;
+        }
+
+        /* ---------- HERO ---------- */
+        .hero {
+            text-align: center;
+        }
+        .hero-content {
+            max-width: 720px;
+            margin: 0 auto;
+        }
+        .hero h1 {
+            font-size: clamp(2.2rem, 7vw, 3.8rem);
+            margin-bottom: 24px;
+        }
+        .hero-sub {
+            font-size: 1.1rem;
+            color: var(--text-secondary);
+            margin-bottom: 28px;
+        }
+        .pain-list {
+            list-style: none;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 20px;
+            margin: 32px 0 40px;
+        }
+        .pain-list li {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            background: rgba(0,0,0,0.02);
+            padding: 6px 18px;
+            border-radius: 40px;
+        }
+        .hero-placeholders {
+            display: flex;
+            justify-content: center;
+            gap: 24px;
+            margin-top: 56px;
+            flex-wrap: wrap;
+        }
+        .hero-placeholders .photo-block {
+            width: 140px;
+            aspect-ratio: 3/4;
+        }
+        @media (max-width: 500px) {
+            .hero-placeholders .photo-block { width: 100px; }
+        }
+
+        /* БЛОК 2 ПЕРЕЛОМ */
+        .shift-block {
+            text-align: center;
+            max-width: 700px;
+            margin: 0 auto;
+        }
+        .shift-block h2 {
+            font-size: clamp(1.8rem, 5vw, 2.6rem);
+            margin-bottom: 24px;
+        }
+        .support-text {
+            color: var(--text-secondary);
+            font-size: 1.05rem;
+            line-height: 1.5;
+        }
+        .soft-divider {
+            width: 60px;
+            height: 1px;
+            background: var(--accent);
+            margin: 28px auto;
+        }
+
+        /* ПРОЦЕСС */
+        .process-grid {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 48px;
+        }
+        .process-text { flex: 1; }
+        .process-text p {
+            font-size: 1.05rem;
+            line-height: 1.5;
+            color: var(--text-secondary);
+            margin-bottom: 20px;
+        }
+        .process-cards {
+            flex: 1;
+            display: flex;
+            gap: 24px;
+            flex-wrap: wrap;
+        }
+        .process-cards .photo-block {
+            flex: 1;
+            min-width: 130px;
+            aspect-ratio: 3/4;
+        }
+        @media (max-width: 768px) {
+            .process-grid { flex-direction: column; }
+            .process-cards { width: 100%; justify-content: center; }
+        }
+
+        /* РЕЗУЛЬТАТ */
+        .result-block { text-align: center; }
+        .result-quote {
+            font-size: clamp(1.4rem, 4vw, 2rem);
+            font-family: 'Playfair Display', serif;
+            font-style: italic;
+            max-width: 700px;
+            margin: 0 auto 32px;
+        }
+        .result-placeholder {
+            max-width: 480px;
+            margin: 32px auto 0;
+        }
+
+        /* ГАЛЕРЕЯ MASONRY */
+        @media (min-width: 768px) {
+            .gallery-masonry {
+                display: grid;
+                grid-template-columns: repeat(3, 1fr);
+                gap: 24px;
+                align-items: start;
+            }
+            .masonry-item { break-inside: avoid; }
+        }
+        .gallery-masonry {
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+        @media (min-width: 768px) {
+            .gallery-masonry {
+                display: grid;
+            }
+        }
+        .masonry-item {
+            width: 100%;
+        }
+        .masonry-item .photo-block {
+            width: 100%;
+        }
+        .item-large .photo-block { aspect-ratio: 3 / 4; }
+        .item-wide .photo-block { aspect-ratio: 4 / 3; }
+        .item-small .photo-block { aspect-ratio: 2 / 3; }
+        .item-square .photo-block { aspect-ratio: 1 / 1; }
+
+        /* QUOTES */
+        .quotes-section { background: var(--bg-soft); }
+        .quotes-grid {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 32px;
+            margin-top: 24px;
+        }
+        .quote-card {
+            background: var(--white);
+            padding: 28px 24px;
+            max-width: 280px;
+            box-shadow: var(--shadow-soft);
+            transition: transform 0.25s;
+        }
+        .quote-card i {
+            color: var(--accent);
+            font-size: 1.8rem;
+            margin-bottom: 12px;
+            display: inline-block;
+        }
+        .quote-card p {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.05rem;
+            font-style: italic;
+            line-height: 1.4;
+        }
+        .quote-card:hover { transform: translateY(-6px); }
+        @media (max-width: 768px) {
+            .quotes-grid { flex-direction: column; align-items: center; }
+            .quote-card { width: 100%; max-width: 340px; }
+        }
+
+        /* FINAL CTA */
+        .final-cta { text-align: center; }
+        .final-cta h2 { font-size: clamp(1.8rem, 5vw, 2.5rem); margin-bottom: 16px; }
+        .final-cta p { color: var(--text-secondary); margin-bottom: 32px; }
+
+        .footer {
+            background: var(--bg-soft);
+            padding: 40px 20px;
+            text-align: center;
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            border-top: 1px solid rgba(0,0,0,0.03);
+        }
+    </style>
+</head>
+<body>
+<main>
+    <!-- БЛОК 1: HERO -->
+    <section class="hero">
+        <div class="container">
+            <div class="hero-content fade-up">
+                <h1>Ты просто хотела красивые фотографии</h1>
+                <p class="hero-sub">Но каждый раз что-то не так</p>
+                <ul class="pain-list">
+                    <li>неловко</li>
+                    <li>непонятно, как встать</li>
+                    <li>"я не умею позировать"</li>
+                </ul>
+                <button class="btn-soft" id="ctaHero">Попробовать <i class="fas fa-arrow-right"></i></button>
+            </div>
+            <div class="hero-placeholders fade-up">
+                <!-- ЗАГЛУШКИ -> ФОТО из папки images (имена примерные) -->
+                <div class="photo-block aspect-3-4">
+                    <img src="images/boho.jpg" alt="эстетика кадра" onerror="this.src='data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20300%20400%22%3E%3Crect%20width%3D%22300%22%20height%3D%22400%22%20fill%3D%22%23F1ECE6%22%2F%3E%3Ctext%20x%3D%22150%22%20y%3D%22200%22%20text-anchor%3D%22middle%22%20fill%3D%22%23999088%22%3Ehero%3C%2Ftext%3E%3C%2Fsvg%3E';">
+                </div>
+                <div class="photo-block aspect-3-4">
+                    <img src="images/golden_water_1.jpg" alt="настроение" onerror="this.src='data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20300%20400%22%3E%3Crect%20width%3D%22300%22%20height%3D%22400%22%20fill%3D%22%23F1ECE6%22%2F%3E%3Ctext%20x%3D%22150%22%20y%3D%22200%22%20text-anchor%3D%22middle%22%20fill%3D%22%23999088%22%3Ehero%3C%2Ftext%3E%2F%3E%3C%2Fsvg%3E';">
+                </div>
+                <div class="photo-block aspect-3-4">
+                    <img src="images/floral_window_1.jpg" alt="лёгкость" onerror="this.src='data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20300%20400%22%3E%3Crect%20width%3D%22300%22%20height%3D%22400%22%20fill%3D%22%23F1ECE6%22%2F%3E%3Ctext%20x%3D%22150%22%20y%3D%22200%22%20text-anchor%3D%22middle%22%20fill%3D%22%23999088%22%3Ehero%3C%2Ftext%3E%3C%2Fsvg%3E';">
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- БЛОК 2: ПЕРЕЛОМ -->
+    <section>
+        <div class="container shift-block fade-up">
+            <h2>А что если тебе не нужно уметь?</h2>
+            <div class="support-text">
+                <p>если не нужно думать о позах<br>если тебя просто направляют<br>если можно быть собой</p>
+            </div>
+            <div class="soft-divider"></div>
+        </div>
+    </section>
+
+    <!-- БЛОК 3: ПРОЦЕСС -->
+    <section>
+        <div class="container process-grid">
+            <div class="process-text fade-up">
+                <h2 class="section-title">Всё начинается с пары твоих фотографий</h2>
+                <p>Дальше — мы берём на себя остальное. Подбираем стиль, свет, настроение.</p>
+                <p>И создаём фотографии, в которых ты себе нравишься.</p>
+            </div>
+            <div class="process-cards fade-up">
+                <div class="photo-block aspect-3-4">
+                    <img src="images/light.jpg" alt="процесс 1" onerror="this.src='data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20300%20400%22%3E%3Crect%20width%3D%22300%22%20height%3D%22400%22%20fill%3D%22%23EFEAE4%22%2F%3E%3Ctext%20x%3D%22150%22%20y%3D%22200%22%20text-anchor%3D%22middle%22%20fill%3D%22%23999088%22%3Eprocess%3C%2Ftext%3E%3C%2Fsvg%3E';">
+                </div>
+                <div class="photo-block aspect-3-4">
+                    <img src="images/birthday_barbiecore_1.jpg" alt="процесс 2" onerror="this.src='data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20300%20400%22%3E%3Crect%20width%3D%22300%22%20height%3D%22400%22%20fill%3D%22%23EFEAE4%22%2F%3E%3Ctext%20x%3D%22150%22%20y%3D%22200%22%20text-anchor%3D%22middle%22%20fill%3D%22%23999088%22%3Eprocess%3C%2Ftext%3E%3C%2Fsvg%3E';">
+                </div>
+                <div class="photo-block aspect-3-4">
+                    <img src="images/studio_walk_coat_1.jpg" alt="процесс 3" onerror="this.src='data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20300%20400%22%3E%3Crect%20width%3D%22300%22%20height%3D%22400%22%20fill%3D%22%23EFEAE4%22%2F%3E%3Ctext%20x%3D%22150%22%20y%3D%22200%22%20text-anchor%3D%22middle%22%20fill%3D%22%23999088%22%3Eprocess%3C%2Ftext%3E%3C%2Fsvg%3E';">
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- БЛОК 4: РЕЗУЛЬТАТ -->
+    <section>
+        <div class="container result-block">
+            <div class="fade-up">
+                <div class="result-quote">“И вдруг ты смотришь на себя и думаешь — это правда я?”</div>
+                <div class="result-placeholder">
+                    <div class="photo-block aspect-4-5">
+                        <img src="images/foggy_morning_pine_v2_1.jpg" alt="результат съёмки" onerror="this.src='data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20400%20500%22%3E%3Crect%20width%3D%22400%22%20height%3D%22500%22%20fill%3D%22%23EFEAE4%22%2F%3E%3Ctext%20x%3D%22200%22%20y%3D%22250%22%20text-anchor%3D%22middle%22%20fill%3D%22%23999088%22%3Eresult%3C%2Ftext%3E%3C%2Fsvg%3E';">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- БЛОК 5: ГАЛЕРЕЯ (Pinterest асимметрия) -->
+    <section>
+        <div class="container">
+            <div class="fade-up" style="text-align: center; margin-bottom: 48px;">
+                <h2 class="section-title">живые кадры, атмосфера</h2>
+                <p class="section-sub" style="color: var(--text-secondary);">неидеальная красота — самая настоящая</p>
+            </div>
+            <div class="gallery-masonry fade-up" id="masonryGallery">
+                <div class="masonry-item item-large">
+                    <div class="photo-block aspect-3-4">
+                        <img src="images/beach_wicker_chair_1.jpg" alt="галерея 1" onerror="this.src='data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20300%20400%22%3E%3Crect%20width%3D%22300%22%20height%3D%22400%22%20fill%3D%22%23E8E4DE%22%2F%3E%3Ctext%20x%3D%22150%22%20y%3D%22200%22%20text-anchor%3D%22middle%22%20fill%3D%22%23999088%22%3Egallery%3C%2Ftext%3E%3C%2Fsvg%3E';">
+                    </div>
+                </div>
+                <div class="masonry-item item-small">
+                    <div class="photo-block aspect-2-3">
+                        <img src="images/onbed.jpg" alt="галерея 2" onerror="this.src='data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20200%20300%22%3E%3Crect%20width%3D%22200%22%20height%3D%22300%22%20fill%3D%22%23E8E4DE%22%2F%3E%3Ctext%20x%3D%22100%22%20y%3D%22150%22%20text-anchor%3D%22middle%22%20fill%3D%22%23999088%22%3Egallery%3C%2Ftext%3E%3C%2Fsvg%3E';">
+                    </div>
+                </div>
+                <div class="masonry-item item-wide">
+                    <div class="photo-block aspect-4-3">
+                        <img src="images/golden_reverie_1.jpg" alt="галерея 3" onerror="this.src='data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20400%20300%22%3E%3Crect%20width%3D%22400%22%20height%3D%22300%22%20fill%3D%22%23E8E4DE%22%2F%3E%3Ctext%20x%3D%22200%22%20y%3D%22150%22%20text-anchor%3D%22middle%22%20fill%3D%22%23999088%22%3Egallery%3C%2Ftext%3E%3C%2Fsvg%3E';">
+                    </div>
+                </div>
+                <div class="masonry-item item-square">
+                    <div class="photo-block aspect-1-1">
+                        <img src="images/chess_fairy_1.jpg" alt="галерея 4" onerror="this.src='data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20300%20300%22%3E%3Crect%20width%3D%22300%22%20height%3D%22300%22%20fill%3D%22%23E8E4DE%22%2F%3E%3Ctext%20x%3D%22150%22%20y%3D%22150%22%20text-anchor%3D%22middle%22%20fill%3D%22%23999088%22%3Egallery%3C%2Ftext%3E%3C%2Fsvg%3E';">
+                    </div>
+                </div>
+                <div class="masonry-item item-large">
+                    <div class="photo-block aspect-3-4">
+                        <img src="images/rocky_shore_silk_dress_1.jpg" alt="галерея 5" onerror="this.src='data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20300%20400%22%3E%3Crect%20width%3D%22300%22%20height%3D%22400%22%20fill%3D%22%23E8E4DE%22%2F%3E%3Ctext%20x%3D%22150%22%20y%3D%22200%22%20text-anchor%3D%22middle%22%20fill%3D%22%23999088%22%3Egallery%3C%2Ftext%3E%3C%2Fsvg%3E';">
+                    </div>
+                </div>
+                <div class="masonry-item item-wide">
+                    <div class="photo-block aspect-4-3">
+                        <img src="images/outdoor_sport_blue_dress_1.jpg" alt="галерея 6" onerror="this.src='data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20400%20300%22%3E%3Crect%20width%3D%22400%22%20height%3D%22300%22%20fill%3D%22%23E8E4DE%22%2F%3E%3Ctext%20x%3D%22200%22%20y%3D%22150%22%20text-anchor%3D%22middle%22%20fill%3D%22%23999088%22%3Egallery%3C%2Ftext%3E%3C%2Fsvg%3E';">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- БЛОК 6: QUOTES -->
+    <section class="quotes-section">
+        <div class="container">
+            <div class="fade-up" style="text-align: center; margin-bottom: 40px;">
+                <h2 class="section-title">тихие слова</h2>
+            </div>
+            <div class="quotes-grid fade-up">
+                <div class="quote-card"><i class="fas fa-heart"></i><p>“я думала, что не фотогенична”</p></div>
+                <div class="quote-card"><i class="fas fa-camera"></i><p>“это мои любимые фото”</p></div>
+                <div class="quote-card"><i class="fas fa-feather-alt"></i><p>“я впервые себе нравлюсь”</p></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- БЛОК 7: CTA -->
+    <section>
+        <div class="container final-cta fade-up">
+            <h2>Попробуй</h2>
+            <p>тебе понравится</p>
+            <button class="btn-soft" id="ctaFinal">Создать свои фото <i class="fas fa-feather"></i></button>
+        </div>
+    </section>
+
+    <footer class="footer">
+        <p>на основе твоих фотографий — персонально для тебя</p>
+        <p style="margin-top: 8px;">&copy; мягкая история, в которой ты — главная</p>
+    </footer>
+</main>
+
+<script>
+    // анимация при скролле
+    const fadeElements = document.querySelectorAll('.fade-up');
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                entry.target.classList.add('revealed');
+                observer.unobserve(entry.target);
+            }
+        });
+    }, { threshold: 0.1, rootMargin: "0px 0px -20px 0px" });
+    fadeElements.forEach(el => observer.observe(el));
+
+    // уведомления для кнопок
+    const ctaHero = document.getElementById('ctaHero');
+    const ctaFinal = document.getElementById('ctaFinal');
+    function showSoftToast(msg) {
+        let toast = document.createElement('div');
+        toast.innerText = msg || '✨ Спасибо! Мы подберём твой стиль и свяжемся ✨';
+        toast.style.cssText = 'position:fixed; bottom:30px; left:50%; transform:translateX(-50%); background:#1C1C1C; color:#F8F6F2; padding:12px 24px; border-radius:40px; font-family:Inter; font-size:0.85rem; z-index:1000; backdrop-filter:blur(8px); border:1px solid rgba(255,255,255,0.1); box-shadow:0 8px 20px rgba(0,0,0,0.1);';
+        document.body.appendChild(toast);
+        setTimeout(() => { toast.style.opacity = '0'; setTimeout(() => toast.remove(), 500); }, 2500);
+    }
+    if(ctaHero) ctaHero.addEventListener('click', (e) => { e.preventDefault(); showSoftToast('📸 Пришли пару своих фото — мы покажем, как это работает'); });
+    if(ctaFinal) ctaFinal.addEventListener('click', (e) => { e.preventDefault(); showSoftToast('🎞️ Ты получишь персональный подбор стиля. Начнём?'); });
+</script>
+</body>
+</html>
